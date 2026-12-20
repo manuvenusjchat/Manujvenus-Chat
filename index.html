@@ -3,64 +3,100 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Manujvenus Chat 💬</title>
+<title>Manujvenus Chat 💜</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
 body{background:#0f0f1a;font-family:system-ui}
-.chat-bg{background:linear-gradient(180deg,#1a1a2e,#16213e)}
-.msg-me{background:#7c3aed;color:white}
-.msg-other{background:#2d2d44;color:white}
+.msg-me{background:#7c3aed;color:#fff}
+.msg-other{background:#2d2d44;color:#fff}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:#7c3aed;border-radius:10px}
 </style>
 </head>
-<body class="text-white min-h-screen">
-<div class="max-w-md mx-auto min-h-screen flex flex-col chat-bg shadow-2xl">
+<body class="text-white">
+<div class="max-w-md mx-auto min-h-screen flex flex-col bg-[#16162a] shadow-2xl relative overflow-hidden">
 
 <!-- HEADER -->
-<div class="p-4 flex items-center justify-between bg-[#1e1e35] sticky top-0 z-10">
-  <div class="flex items-center gap-3">
-    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-pink-500 to-violet-600 flex items-center justify-center text-xl">💬</div>
-    <div><h1 class="font-bold text-lg leading-none">Manujvenus Chat</h1><p id="onlineStatus" class="text-[11px] text-green-400">● Online</p></div>
+<div class="p-3 flex items-center justify-between bg-[#1e1e35] sticky top-0 z-20">
+  <div class="flex items-center gap-2">
+    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-pink-500 to-violet-600 flex items-center justify-center text-xl">💜</div>
+    <div><h1 class="font-bold leading-none">Manujvenus Chat</h1><p class="text-[11px] text-green-400">● <span id="myEmail">Online</span></p></div>
   </div>
-  <button id="logoutBtn" class="hidden text-xs bg-red-500 px-3 py-1.5 rounded-full">Logout</button>
+  <div class="flex gap-1">
+    <button onclick="openAdmin()" class="text-[11px] bg-yellow-500 text-black px-2 py-1.5 rounded-full font-bold">👑 Admin</button>
+    <button id="logoutBtn" class="hidden text-[11px] bg-red-500 px-2 py-1.5 rounded-full">Logout</button>
+  </div>
 </div>
 
-<!-- LOGIN SCREEN -->
-<div id="loginScreen" class="flex-1 flex flex-col justify-center p-6 gap-4">
-  <div class="text-center mb-2">
-    <div class="text-6xl mb-3">💜</div>
-    <h2 class="text-2xl font-bold">Welcome Back!</h2>
-    <p class="text-gray-400 text-sm mt-1">Manuj & Venus ৰ Special Chat</p>
-  </div>
+<!-- LOGIN -->
+<div id="loginScreen" class="flex-1 flex flex-col justify-center p-6 gap-3">
+  <div class="text-center mb-2"><div class="text-6xl mb-2">💜</div><h2 class="text-2xl font-bold">Welcome Back!</h2><p class="text-gray-400 text-sm">Manuj & Venus Special Chat</p></div>
   <input id="emailInput" type="email" placeholder="Email" class="p-3 rounded-xl bg-[#2d2d44] outline-none w-full">
-  <input id="passInput" type="password" placeholder="Password" class="p-3 rounded-xl bg-[#2d2d44] outline-none w-full">
+  <input id="passInput" type="password" placeholder="Password (6+)" class="p-3 rounded-xl bg-[#2d2d44] outline-none w-full">
   <button id="emailLoginBtn" class="bg-violet-600 py-3 rounded-xl font-bold">Login / Signup with Email</button>
   <div class="flex items-center gap-2 text-gray-500 text-xs"><div class="h-px bg-gray-700 flex-1"></div>OR<div class="h-px bg-gray-700 flex-1"></div></div>
-  <button id="googleBtn" class="bg-white text-black py-3 rounded-xl font-bold flex items-center justify-center gap-2">
-    <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" class="w-5 h-5"> Continue with Google
-  </button>
+  <button id="googleBtn" class="bg-white text-black py-3 rounded-xl font-bold flex items-center justify-center gap-2"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" class="w-5 h-5"> Continue with Google</button>
   <p id="loginError" class="text-red-400 text-xs text-center"></p>
+  <p class="text-center text-[11px] text-gray-500 mt-4">Made with 💜 for Manuj & Venus</p>
 </div>
 
-<!-- CHAT SCREEN -->
-<div id="chatScreen" class="hidden flex-1 flex flex-col overflow-hidden">
-  <div class="px-4 py-2 flex gap-2 overflow-x-auto">
-    <button data-room="general" class="roomBtn bg-violet-600 px-3 py-1 rounded-full text-xs whitespace-nowrap">🌍 General</button>
-    <button data-room="manuj-venus" class="roomBtn bg-[#2d2d44] px-3 py-1 rounded-full text-xs whitespace-nowrap">💜 Manuj ❤️ Venus</button>
-    <button data-room="friends" class="roomBtn bg-[#2d2d44] px-3 py-1 rounded-full text-xs whitespace-nowrap">👥 Friends</button>
+<!-- MAIN -->
+<div id="mainScreen" class="hidden flex-1 flex flex-col overflow-hidden">
+  <div class="p-2 flex gap-2">
+    <button onclick="showTab('users')" id="tabUsers" class="flex-1 bg-violet-600 py-2 rounded-full text-xs font-bold">👥 People</button>
+    <button onclick="showTab('group')" id="tabGroup" class="flex-1 bg-[#2d2d44] py-2 rounded-full text-xs font-bold">🌍 Group Chat</button>
   </div>
-  <div id="messages" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
-  <div class="p-3 bg-[#1e1e35] flex gap-2">
+  <!-- USERS -->
+  <div id="usersTab" class="flex-1 overflow-y-auto p-3 space-y-2">
+    <input id="searchUser" oninput="filterUsers()" placeholder="🔍 Search People..." class="w-full p-2.5 rounded-xl bg-[#2d2d44] outline-none text-sm mb-1">
+    <div id="usersList"></div>
+    <p class="text-center text-xs text-gray-500 mt-4">No User Found? Ask Friend to Sign Up with this Link</p>
+  </div>
+  <!-- GROUP -->
+  <div id="groupTab" class="hidden flex-1 flex-col overflow-hidden">
+    <div id="groupMessages" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
+  </div>
+  <!-- CHAT -->
+  <div id="chatBox" class="hidden flex-1 flex-col overflow-hidden border-t border-gray-700">
+    <div class="p-2 bg-[#1e1e35] flex items-center gap-2">
+      <button onclick="closeChat()" class="bg-gray-600 px-2 py-1 rounded-full text-xs">← Back</button>
+      <span id="chatWithName" class="font-bold text-sm">Chat</span>
+      <span class="text-[10px] text-green-400">● Online</span>
+      <button onclick="deleteChat()" class="ml-auto text-[11px] bg-red-500/20 text-red-300 px-2 py-1 rounded-full">🗑️ Clear</button>
+    </div>
+    <div id="messages" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
+  </div>
+  <!-- INPUT -->
+  <div class="p-2 bg-[#1e1e35] flex gap-1 items-center">
+    <label class="bg-[#2d2d44] w-10 h-10 rounded-full flex items-center justify-center cursor-pointer shrink-0">📷<input type="file" id="imgInput" accept="image/*" class="hidden"></label>
     <input id="msgInput" placeholder="Message লিখা..." class="flex-1 p-3 rounded-full bg-[#2d2d44] outline-none text-sm">
-    <button id="sendBtn" class="bg-violet-600 w-11 h-11 rounded-full text-xl shrink-0">➤</button>
+    <button id="sendBtn" class="bg-violet-600 w-11 h-11 rounded-full text-lg shrink-0">➤</button>
   </div>
 </div>
 
+<!-- ADMIN -->
+<div id="adminPanel" class="hidden fixed inset-0 bg-black/90 z-50 p-4 overflow-y-auto">
+  <div class="max-w-md mx-auto bg-[#1e1e35] rounded-2xl p-4">
+    <div class="flex justify-between items-center"><h2 class="font-bold">👑 Admin Panel</h2><button onclick="closeAdmin()" class="bg-red-500 px-3 py-1 rounded-full text-sm">X</button></div>
+    <div id="adminLogin">
+      <input id="adminPass" type="password" placeholder="Admin Password" class="w-full p-3 rounded-xl bg-[#2d2d44] mt-4 outline-none">
+      <button onclick="checkAdmin()" class="w-full bg-yellow-500 text-black font-bold py-3 rounded-xl mt-2">Unlock Admin</button>
+      <p id="adminError" class="text-red-400 text-xs mt-2 text-center"></p>
+    </div>
+    <div id="adminContent" class="hidden mt-4 space-y-3">
+      <div class="bg-[#2d2d44] p-3 rounded-xl text-sm">Total Users: <b id="totalUsers">0</b> | Messages: <b id="totalMsgs">0</b></div>
+      <input id="broadcastMsg" placeholder="সকলোলৈ Broadcast..." class="w-full p-3 rounded-xl bg-[#2d2d44] outline-none">
+      <button onclick="sendBroadcast()" class="w-full bg-violet-600 py-2 rounded-xl font-bold">📢 Broadcast পঠোৱা</button>
+      <button onclick="deleteAllMessages()" class="w-full bg-red-600 py-2 rounded-xl font-bold">🗑️ সকলো Message Delete</button>
+      <div id="adminUsersList" class="space-y-2"></div>
+    </div>
+  </div>
+</div>
 </div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, doc, setDoc, addDoc, getDocs, deleteDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCq4VdvXjSe25RzItii1xLdujEJiPbF2Vq8",
@@ -71,92 +107,110 @@ const firebaseConfig = {
   appId: "1:765713495081:web:da61483587aa36a2151838",
   measurementId: "G-EWM7P925ZG"
 };
-
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const provider = new GoogleAuthProvider();
 
-let currentUser = null;
-let currentRoom = "general";
-let unsub = null;
+let currentUser=null, allUsers=[], currentChatId=null, currentChatName="", unsubMsg=null, unsubGroup=null;
 
-const loginScreen = document.getElementById('loginScreen');
-const chatScreen = document.getElementById('chatScreen');
-const logoutBtn = document.getElementById('logoutBtn');
-const messagesDiv = document.getElementById('messages');
-
-document.getElementById('googleBtn').onclick = async () => {
-  try { await signInWithPopup(auth, provider); }
-  catch(e){ document.getElementById('loginError').innerText = e.message; }
+document.getElementById('googleBtn').onclick = async()=>{ try{ await signInWithPopup(auth,provider);}catch(e){ document.getElementById('loginError').innerText=e.message; } };
+document.getElementById('emailLoginBtn').onclick = async()=>{
+  const email=document.getElementById('emailInput').value, pass=document.getElementById('passInput').value;
+  if(!email||!pass) return alert("Email aru Password diya");
+  try{ await signInWithEmailAndPassword(auth,email,pass); }catch(e){ try{ await createUserWithEmailAndPassword(auth,email,pass);}catch(e2){ document.getElementById('loginError').innerText=e2.message; } }
 };
-document.getElementById('emailLoginBtn').onclick = async () => {
-  const email = document.getElementById('emailInput').value;
-  const pass = document.getElementById('passInput').value;
-  if(!email || !pass) return alert("Email aru Password diya");
-  try { await signInWithEmailAndPassword(auth, email, pass); }
-  catch(e){
-    try { await createUserWithEmailAndPassword(auth, email, pass); }
-    catch(e2){ document.getElementById('loginError').innerText = e2.message; }
-  }
-};
-logoutBtn.onclick = () => signOut(auth);
+document.getElementById('logoutBtn').onclick=()=>signOut(auth);
 
-onAuthStateChanged(auth, (user) => {
-  currentUser = user;
+onAuthStateChanged(auth, async(user)=>{
+  currentUser=user;
   if(user){
-    loginScreen.classList.add('hidden');
-    chatScreen.classList.remove('hidden'); chatScreen.classList.add('flex');
-    logoutBtn.classList.remove('hidden');
-    loadMessages();
+    document.getElementById('myEmail').innerText=user.email;
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('mainScreen').classList.remove('hidden'); document.getElementById('mainScreen').classList.add('flex');
+    document.getElementById('logoutBtn').classList.remove('hidden');
+    await setDoc(doc(db,"users",user.uid),{name:user.displayName||user.email.split('@')[0], email:user.email, photo:user.photoURL||"", lastSeen:serverTimestamp(), online:true},{merge:true});
+    listenUsers(); listenGroup();
   } else {
-    loginScreen.classList.remove('hidden');
-    chatScreen.classList.add('hidden'); chatScreen.classList.remove('flex');
-    logoutBtn.classList.add('hidden');
+    document.getElementById('loginScreen').classList.remove('hidden');
+    document.getElementById('mainScreen').classList.add('hidden');
+    document.getElementById('logoutBtn').classList.add('hidden');
   }
 });
 
-function loadMessages(){
-  if(unsub) unsub();
-  const q = query(collection(db, "rooms", currentRoom, "messages"), orderBy("createdAt","asc"));
-  unsub = onSnapshot(q, (snap)=>{
-    messagesDiv.innerHTML = "";
-    snap.forEach(doc=>{
-      const m = doc.data();
-      const isMe = m.uid === currentUser.uid;
-      const div = document.createElement('div');
-      div.className = `flex ${isMe ? 'justify-end' : 'justify-start'}`;
-      div.innerHTML = `<div class="max-w-[80%] px-3 py-2 rounded-2xl text-sm ${isMe ? 'msg-me rounded-br-none' : 'msg-other rounded-bl-none'}">
-        <p class="text-[10px] opacity-70 font-bold">${isMe ? 'You' : (m.name || 'User')}</p>
-        <p>${m.text}</p></div>`;
-      messagesDiv.appendChild(div);
-    });
-    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+function listenUsers(){
+  onSnapshot(collection(db,"users"), snap=>{
+    allUsers=[]; snap.forEach(d=>{ if(d.id!==currentUser.uid) allUsers.push({id:d.id,...d.data()}); });
+    renderUsers();
   });
 }
-
+function renderUsers(){
+  const q=(document.getElementById('searchUser').value||"").toLowerCase();
+  const list=document.getElementById('usersList');
+  const filtered=allUsers.filter(u=>(u.name+" "+u.email).toLowerCase().includes(q));
+  if(filtered.length===0){ list.innerHTML=`<div class="text-center py-8"><div class="text-4xl">😔</div><p class="font-bold mt-2">No User Found</p><p class="text-xs text-gray-400">Ask Friend to Sign Up</p></div>`; return; }
+  list.innerHTML=filtered.map(u=>`<div onclick="openChat('${u.id}','${u.name}')" class="flex items-center gap-3 bg-[#2d2d44] p-3 rounded-xl cursor-pointer"><img src="${u.photo||'https://ui-avatars.com/api/?name='+u.name+'&background=7c3aed&color=fff'}" class="w-10 h-10 rounded-full object-cover"><div class="flex-1"><p class="font-bold text-sm">${u.name}</p><p class="text-xs text-gray-400">${u.email}</p></div><span class="text-green-400 text-xs">●</span></div>`).join('');
+}
+window.filterUsers=renderUsers;
+window.showTab=(t)=>{
+  document.getElementById('usersTab').classList.toggle('hidden',t!=='users');
+  document.getElementById('groupTab').classList.toggle('hidden',t!=='group'); document.getElementById('groupTab').classList.toggle('flex',t==='group');
+  document.getElementById('tabUsers').className=t==='users'?"flex-1 bg-violet-600 py-2 rounded-full text-xs font-bold":"flex-1 bg-[#2d2d44] py-2 rounded-full text-xs font-bold";
+  document.getElementById('tabGroup').className=t==='group'?"flex-1 bg-violet-600 py-2 rounded-full text-xs font-bold":"flex-1 bg-[#2d2d44] py-2 rounded-full text-xs font-bold";
+};
+window.openChat=(uid,name)=>{
+  currentChatId=[currentUser.uid,uid].sort().join('_'); currentChatName=name;
+  document.getElementById('chatWithName').innerText=name;
+  document.getElementById('usersTab').classList.add('hidden'); document.getElementById('groupTab').classList.add('hidden');
+  document.getElementById('chatBox').classList.remove('hidden'); document.getElementById('chatBox').classList.add('flex');
+  if(unsubMsg) unsubMsg();
+  const q=query(collection(db,"chats",currentChatId,"messages"),orderBy("createdAt","asc"));
+  unsubMsg=onSnapshot(q,snap=>{ renderMsgs(snap,"messages"); });
+};
+window.closeChat=()=>{ document.getElementById('chatBox').classList.add('hidden'); document.getElementById('usersTab').classList.remove('hidden'); };
+function listenGroup(){
+  const q=query(collection(db,"rooms","general","messages"),orderBy("createdAt","asc"));
+  unsubGroup=onSnapshot(q,snap=>{ renderMsgs(snap,"groupMessages"); });
+}
+function renderMsgs(snap,elId){
+  const div=document.getElementById(elId); div.innerHTML="";
+  snap.forEach(d=>{ const m=d.data(); const isMe=m.uid===currentUser.uid;
+    const e=document.createElement('div'); e.className=`flex ${isMe?'justify-end':'justify-start'}`;
+    let inner=`<p class="text-[10px] opacity-70 font-bold">${isMe?'You':m.name}</p>`;
+    if(m.image) inner+=`<img src="${m.image}" class="rounded-xl max-w-full mt-1">`;
+    if(m.text) inner+=`<p>${m.text}</p>`;
+    e.innerHTML=`<div class="max-w-[80%] px-3 py-2 rounded-2xl text-sm ${isMe?'msg-me rounded-br-none':'msg-other rounded-bl-none'}">${inner}</div>`;
+    div.appendChild(e);
+  }); div.scrollTop=div.scrollHeight;
+}
 async function sendMsg(){
-  const input = document.getElementById('msgInput');
-  const text = input.value.trim();
-  if(!text) return;
-  await addDoc(collection(db, "rooms", currentRoom, "messages"), {
-    text, uid: currentUser.uid,
-    name: currentUser.displayName || currentUser.email.split('@')[0],
-    createdAt: serverTimestamp()
-  });
-  input.value = "";
+  const inp=document.getElementById('msgInput'); const text=inp.value.trim(); if(!text) return;
+  const target = document.getElementById('chatBox').classList.contains('hidden') ? {c:"rooms",id:"general"} : {c:"chats",id:currentChatId};
+  await addDoc(collection(db,target.c,target.id,"messages"),{text,uid:currentUser.uid,name:currentUser.displayName||currentUser.email.split('@')[0],createdAt:serverTimestamp()});
+  inp.value="";
 }
-document.getElementById('sendBtn').onclick = sendMsg;
-document.getElementById('msgInput').addEventListener('keydown', e=>{ if(e.key==='Enter') sendMsg(); });
+document.getElementById('sendBtn').onclick=sendMsg;
+document.getElementById('msgInput').addEventListener('keydown',e=>{ if(e.key==='Enter') sendMsg(); });
+document.getElementById('imgInput').onchange=(e)=>{
+  const f=e.target.files[0]; if(!f) return; const r=new FileReader();
+  r.onload=async()=>{ const target=document.getElementById('chatBox').classList.contains('hidden')?{c:"rooms",id:"general"}:{c:"chats",id:currentChatId}; await addDoc(collection(db,target.c,target.id,"messages"),{image:r.result,uid:currentUser.uid,name:currentUser.displayName||currentUser.email.split('@')[0],createdAt:serverTimestamp()}); };
+  r.readAsDataURL(f);
+};
+window.deleteChat=async()=>{ if(!currentChatId) return; if(!confirm("Clear this chat?")) return; const snap=await getDocs(collection(db,"chats",currentChatId,"messages")); snap.forEach(d=>deleteDoc(d.ref)); };
 
-document.querySelectorAll('.roomBtn').forEach(btn=>{
-  btn.onclick = ()=>{
-    currentRoom = btn.dataset.room;
-    document.querySelectorAll('.roomBtn').forEach(b=>b.className="roomBtn bg-[#2d2d44] px-3 py-1 rounded-full text-xs whitespace-nowrap");
-    btn.className="roomBtn bg-violet-600 px-3 py-1 rounded-full text-xs whitespace-nowrap";
-    loadMessages();
-  };
-});
+// ADMIN
+window.openAdmin=()=>document.getElementById('adminPanel').classList.remove('hidden');
+window.closeAdmin=()=>document.getElementById('adminPanel').classList.add('hidden');
+window.checkAdmin=()=>{
+  if(document.getElementById('adminPass').value==="4321"){
+    document.getElementById('adminLogin').classList.add('hidden'); document.getElementById('adminContent').classList.remove('hidden');
+    document.getElementById('totalUsers').innerText=allUsers.length+1;
+    document.getElementById('adminUsersList').innerHTML=allUsers.map(u=>`<div class="flex justify-between bg-[#2d2d44] p-2 rounded-xl text-sm"><span>${u.name} - ${u.email}</span><button onclick="deleteUser('${u.id}')" class="bg-red-500 px-2 py-0.5 rounded-full text-xs">Delete</button></div>`).join('')||"No other users";
+  } else document.getElementById('adminError').innerText="Wrong Password!";
+};
+window.deleteUser=async(id)=>{ if(confirm("Delete this user?")){ await deleteDoc(doc(db,"users",id)); alert("Deleted!"); } };
+window.sendBroadcast=async()=>{ const t=document.getElementById('broadcastMsg').value; if(!t) return; await addDoc(collection(db,"rooms","general","messages"),{text:"📢 ADMIN: "+t,uid:currentUser.uid,name:"👑 Admin",createdAt:serverTimestamp()}); alert("Broadcast Sent!"); };
+window.deleteAllMessages=async()=>{ if(!confirm("Sokolo delete koriba?")) return; const snap=await getDocs(collection(db,"rooms","general","messages")); snap.forEach(d=>deleteDoc(d.ref)); alert("Deleted All!"); };
 </script>
 </body>
 </html>
