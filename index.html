@@ -14,190 +14,260 @@ body{background:#0f0f1a;font-family:system-ui}
 </head>
 <body class="text-white">
 <div class="max-w-md mx-auto min-h-screen flex flex-col bg-[#16162a] shadow-2xl relative overflow-hidden">
-
 <div class="p-3 flex items-center justify-between bg-[#1e1e35] sticky top-0 z-20">
-  <div class="flex items-center gap-2">
-    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-pink-500 to-violet-600 flex items-center justify-center text-xl">💜</div>
-    <div><h1 class="font-bold leading-none">Manujvenus Chat</h1><p class="text-[11px] text-green-400">● <span id="myEmail">Online</span></p></div>
-  </div>
-  <div class="flex gap-1">
-    <button onclick="openAdmin()" class="text-[11px] bg-yellow-500 text-black px-2 py-1.5 rounded-full font-bold">👑 Admin</button>
-    <button id="logoutBtn" class="hidden text-[11px] bg-red-500 px-2 py-1.5 rounded-full">Logout</button>
-  </div>
+<div class="flex items-center gap-2">
+<label class="cursor-pointer relative">
+<img id="myPhoto" src="https://ui-avatars.com/api/?name=M&background=7c3aed&color=fff" class="w-10 h-10 rounded-full object-cover border-2 border-pink-500">
+<span class="absolute -bottom-1 -right-1 bg-white text-[10px] rounded-full w-4 h-4 flex items-center justify-center">📷</span>
+<input type="file" id="profileInput" accept="image/*" class="hidden">
+</label>
+<div><h1 class="font-bold leading-none">Manujvenus Chat</h1><p class="text-[11px] text-green-400">● <span id="myEmail">Online</span></p></div>
 </div>
-
+<div class="flex gap-1">
+<button onclick="openAdmin()" class="text-[11px] bg-yellow-500 text-black px-2 py-1.5 rounded-full font-bold">👑 Admin</button>
+<button id="logoutBtn" class="hidden text-[11px] bg-red-500 px-2 py-1.5 rounded-full">Logout</button>
+</div>
+</div>
 <div id="loginScreen" class="flex-1 flex flex-col justify-center p-6 gap-3">
-  <div class="text-center mb-2"><div class="text-6xl mb-2">💜</div><h2 class="text-2xl font-bold">Welcome Back!</h2><p class="text-gray-400 text-sm">Manuj & Venus Special Chat</p></div>
-  <input id="emailInput" type="email" placeholder="Email" class="p-3 rounded-xl bg-[#2d2d44] outline-none w-full">
-  <input id="passInput" type="password" placeholder="Password (6+)" class="p-3 rounded-xl bg-[#2d2d44] outline-none w-full">
-  <button id="emailLoginBtn" class="bg-violet-600 py-3 rounded-xl font-bold">Login / Signup with Email</button>
-  <div class="flex items-center gap-2 text-gray-500 text-xs"><div class="h-px bg-gray-700 flex-1"></div>OR<div class="h-px bg-gray-700 flex-1"></div></div>
-  <button id="googleBtn" class="bg-white text-black py-3 rounded-xl font-bold flex items-center justify-center gap-2"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" class="w-5 h-5"> Continue with Google</button>
-  <p id="loginError" class="text-red-400 text-xs text-center"></p>
-  <p class="text-center text-[11px] text-gray-500 mt-4">Made with 💜 for Manuj & Venus</p>
+<div class="text-center mb-2"><div class="text-6xl mb-2">💜</div><h2 class="text-2xl font-bold">Welcome Back!</h2><p class="text-gray-400 text-sm">Manuj & Venus Special Chat</p></div>
+<input id="emailInput" type="email" placeholder="Email" class="p-3 rounded-xl bg-[#2d2d44] outline-none w-full">
+<input id="passInput" type="password" placeholder="Password (6+)" class="p-3 rounded-xl bg-[#2d2d44] outline-none w-full">
+<button id="emailLoginBtn" class="bg-violet-600 py-3 rounded-xl font-bold">Login / Signup with Email</button>
+<div class="flex items-center gap-2 text-gray-500 text-xs"><div class="h-px bg-gray-700 flex-1"></div>OR<div class="h-px bg-gray-700 flex-1"></div></div>
+<button id="googleBtn" class="bg-white text-black py-3 rounded-xl font-bold flex items-center justify-center gap-2"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" class="w-5 h-5"> Continue with Google</button>
+<p id="loginError" class="text-red-400 text-xs text-center"></p>
 </div>
-
 <div id="mainScreen" class="hidden flex-1 flex-col overflow-hidden">
-  <div class="p-2 flex gap-2">
-    <button onclick="showTab('users')" id="tabUsers" class="flex-1 bg-violet-600 py-2 rounded-full text-xs font-bold">👥 People</button>
-    <button onclick="showTab('group')" id="tabGroup" class="flex-1 bg-[#2d2d44] py-2 rounded-full text-xs font-bold">🌍 Group Chat</button>
-  </div>
-  <div id="usersTab" class="flex-1 overflow-y-auto p-3 space-y-2">
-    <input id="searchUser" oninput="filterUsers()" placeholder="🔍 Search People..." class="w-full p-2.5 rounded-xl bg-[#2d2d44] outline-none text-sm mb-1">
-    <div id="usersList"></div>
-    <p class="text-center text-xs text-gray-500 mt-4">No User Found? Ask Friend to Sign Up with this Link</p>
-  </div>
-  <div id="groupTab" class="hidden flex-1 flex-col overflow-hidden">
-    <div id="groupMessages" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
-  </div>
-  <div id="chatBox" class="hidden flex-1 flex-col overflow-hidden border-t border-gray-700">
-    <div class="p-2 bg-[#1e1e35] flex items-center gap-2">
-      <button onclick="closeChat()" class="bg-gray-600 px-2 py-1 rounded-full text-xs">← Back</button>
-      <span id="chatWithName" class="font-bold text-sm">Chat</span>
-      <span class="text-[10px] text-green-400">● Online</span>
-      <button onclick="deleteChat()" class="ml-auto text-[11px] bg-red-500/20 text-red-300 px-2 py-1 rounded-full">🗑️ Clear</button>
-    </div>
-    <div id="messages" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
-  </div>
-  <div class="p-2 bg-[#1e1e35] flex gap-1 items-center">
-    <label class="bg-[#2d2d44] w-10 h-10 rounded-full flex items-center justify-center cursor-pointer shrink-0">📷<input type="file" id="imgInput" accept="image/*" class="hidden"></label>
-    <input id="msgInput" placeholder="Message লিখা..." class="flex-1 p-3 rounded-full bg-[#2d2d44] outline-none text-sm">
-    <button id="sendBtn" class="bg-violet-600 w-11 h-11 rounded-full text-lg shrink-0">➤</button>
-  </div>
+<div class="p-2 flex gap-1">
+<button onclick="showTab('users')" id="tabUsers" class="flex-1 bg-violet-600 py-2 rounded-full text-[11px] font-bold">👥 People</button>
+<button onclick="showTab('mygroups')" id="tabMyGroups" class="flex-1 bg-[#2d2d44] py-2 rounded-full text-[11px] font-bold">👨‍👩‍👧‍👦 My Groups</button>
+<button onclick="showTab('group')" id="tabGroup" class="flex-1 bg-[#2d2d44] py-2 rounded-full text-[11px] font-bold">🌍 Global</button>
 </div>
-
+<div id="usersTab" class="flex-1 overflow-y-auto p-3 space-y-2">
+<input id="searchUser" oninput="filterUsers()" placeholder="🔍 Search People..." class="w-full p-2.5 rounded-xl bg-[#2d2d44] outline-none text-sm mb-1">
+<div id="usersList"></div>
+</div>
+<div id="myGroupsTab" class="hidden flex-1 overflow-y-auto p-3 space-y-2">
+<button onclick="openCreateGroup()" class="w-full bg-violet-600 py-3 rounded-xl font-bold text-sm">➕ New Group বনোৱা</button>
+<div id="groupsList"></div>
+</div>
+<div id="groupTab" class="hidden flex-1 flex-col overflow-hidden"><div id="groupMessages" class="flex-1 overflow-y-auto p-3 space-y-2"></div></div>
+<div id="chatBox" class="hidden flex-1 flex-col overflow-hidden border-t border-gray-700">
+<div class="p-2 bg-[#1e1e35] flex items-center gap-2">
+<button onclick="closeChat()" class="bg-gray-600 px-2 py-1 rounded-full text-xs">← Back</button>
+<span id="chatWithName" class="font-bold text-sm">Chat</span>
+<span class="text-[10px] text-green-400">● Online</span>
+<button onclick="deleteChat()" class="ml-auto text-[11px] bg-red-500/20 text-red-300 px-2 py-1 rounded-full">🗑️ Clear</button>
+</div>
+<div id="messages" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
+</div>
+<div class="p-2 bg-[#1e1e35] flex gap-1 items-center">
+<label class="bg-[#2d2d44] w-10 h-10 rounded-full flex items-center justify-center cursor-pointer shrink-0">📷<input type="file" id="imgInput" accept="image/*" class="hidden"></label>
+<label class="bg-[#2d2d44] w-10 h-10 rounded-full flex items-center justify-center cursor-pointer shrink-0">📎<input type="file" id="fileInput" accept="video/*,.pdf,.doc,.docx,.txt,.zip,.mp3" class="hidden"></label>
+<input id="msgInput" placeholder="Message লিখা..." class="flex-1 p-3 rounded-full bg-[#2d2d44] outline-none text-sm">
+<button id="sendBtn" class="bg-violet-600 w-11 h-11 rounded-full text-lg shrink-0">➤</button>
+</div>
+</div>
+<div id="createGroupModal" class="hidden fixed inset-0 bg-black/90 z-50 p-4 overflow-y-auto">
+<div class="max-w-md mx-auto bg-[#1e1e35] rounded-2xl p-4 mt-10">
+<div class="flex justify-between items-center"><h2 class="font-bold">➕ New Group</h2><button onclick="closeCreateGroup()" class="bg-red-500 px-3 py-1 rounded-full text-sm">X</button></div>
+<input id="groupNameInput" placeholder="Group ৰ নাম দিয়া..." class="w-full p-3 rounded-xl bg-[#2d2d44] mt-4 outline-none">
+<p class="text-xs text-gray-400 mt-3 mb-1">কাক কাক Add কৰিবা?</p>
+<div id="groupMemberList" class="space-y-2 max-h-60 overflow-y-auto"></div>
+<button onclick="createGroup()" class="w-full bg-violet-600 py-3 rounded-xl font-bold mt-4">✅ Group বনোৱা</button>
+</div>
+</div>
 <div id="adminPanel" class="hidden fixed inset-0 bg-black/90 z-50 p-4 overflow-y-auto">
-  <div class="max-w-md mx-auto bg-[#1e1e35] rounded-2xl p-4">
-    <div class="flex justify-between items-center"><h2 class="font-bold">👑 Admin Panel</h2><button onclick="closeAdmin()" class="bg-red-500 px-3 py-1 rounded-full text-sm">X</button></div>
-    <div id="adminLogin">
-      <input id="adminPass" type="password" placeholder="Admin Password" class="w-full p-3 rounded-xl bg-[#2d2d44] mt-4 outline-none">
-      <button onclick="checkAdmin()" class="w-full bg-yellow-500 text-black font-bold py-3 rounded-xl mt-2">Unlock Admin</button>
-      <p id="adminError" class="text-red-400 text-xs mt-2 text-center"></p>
-    </div>
-    <div id="adminContent" class="hidden mt-4 space-y-3">
-      <div class="bg-[#2d2d44] p-3 rounded-xl text-sm">Total Users: <b id="totalUsers">0</b></div>
-      <input id="broadcastMsg" placeholder="সকলোলৈ Broadcast..." class="w-full p-3 rounded-xl bg-[#2d2d44] outline-none">
-      <button onclick="sendBroadcast()" class="w-full bg-violet-600 py-2 rounded-xl font-bold">📢 Broadcast পঠোৱা</button>
-      <button onclick="deleteAllMessages()" class="w-full bg-red-600 py-2 rounded-xl font-bold">🗑️ সকলো Message Delete</button>
-      <div id="adminUsersList" class="space-y-2"></div>
-    </div>
-  </div>
+<div class="max-w-md mx-auto bg-[#1e1e35] rounded-2xl p-4">
+<div class="flex justify-between items-center"><h2 class="font-bold">👑 Admin Panel</h2><button onclick="closeAdmin()" class="bg-red-500 px-3 py-1 rounded-full text-sm">X</button></div>
+<div id="adminLogin">
+<input id="adminPass" type="password" placeholder="Admin Password" class="w-full p-3 rounded-xl bg-[#2d2d44] mt-4 outline-none">
+<button onclick="checkAdmin()" class="w-full bg-yellow-500 text-black font-bold py-3 rounded-xl mt-2">Unlock Admin</button>
+<p id="adminError" class="text-red-400 text-xs mt-2 text-center"></p>
+</div>
+<div id="adminContent" class="hidden mt-4 space-y-3">
+<div class="bg-[#2d2d44] p-3 rounded-xl text-sm">Total Users: <b id="totalUsers">0</b></div>
+<input id="broadcastMsg" placeholder="সকলোলৈ Broadcast..." class="w-full p-3 rounded-xl bg-[#2d2d44] outline-none">
+<button onclick="sendBroadcast()" class="w-full bg-violet-600 py-2 rounded-xl font-bold">📢 Broadcast পঠোৱা</button>
+<button onclick="deleteAllMessages()" class="w-full bg-red-600 py-2 rounded-xl font-bold">🗑️ সকলো Message Delete</button>
+<div id="adminUsersList" class="space-y-2"></div>
 </div>
 </div>
-
+</div>
+</div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, doc, setDoc, addDoc, getDocs, deleteDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
+import { getFirestore, collection, doc, setDoc, addDoc, getDocs, deleteDoc, query, orderBy, onSnapshot, serverTimestamp, updateDoc, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig = {
-  apiKey: "AIzaSyCq4VdvXjSe25Rz1ti1xLDujEJiPbF2Vq8",
-  authDomain: "manujvenus-chat.firebaseapp.com",
-  projectId: "manujvenus-chat",
-  storageBucket: "manujvenus-chat.firebasestorage.app",
-  messagingSenderId: "765713495081",
-  appId: "1:765713495081:web:1ad67ab7e6971538151838",
-  measurementId: "G-NVRBTX5NGN"
+apiKey: "AIzaSyCq4VdvXjSe25Rz1ti1xLDujEJiPbF2Vq8",
+authDomain: "manujvenus-chat.firebaseapp.com",
+projectId: "manujvenus-chat",
+storageBucket: "manujvenus-chat.firebasestorage.app",
+messagingSenderId: "765713495081",
+appId: "1:765713495081:web:1ad67ab7e6971538151838",
+measurementId: "G-NVRBTX5NGN"
 };
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const provider = new GoogleAuthProvider();
-
-let currentUser=null, allUsers=[], currentChatId=null, currentChatName="", unsubMsg=null;
-
+let currentUser=null, allUsers=[], currentChatId=null, currentChatName="", unsubMsg=null, currentChatType="private", myGroups=[];
 document.getElementById('googleBtn').onclick = async()=>{ try{ await signInWithPopup(auth,provider);}catch(e){ document.getElementById('loginError').innerText=e.message; } };
 document.getElementById('emailLoginBtn').onclick = async()=>{
-  const email=document.getElementById('emailInput').value, pass=document.getElementById('passInput').value;
-  if(!email||!pass) return alert("Email aru Password diya");
-  try{ await signInWithEmailAndPassword(auth,email,pass); }catch(e){ try{ await createUserWithEmailAndPassword(auth,email,pass);}catch(e2){ document.getElementById('loginError').innerText=e2.message; } }
+const email=document.getElementById('emailInput').value, pass=document.getElementById('passInput').value;
+if(!email||!pass) return alert("Email aru Password diya");
+try{ await signInWithEmailAndPassword(auth,email,pass); }catch(e){ try{ await createUserWithEmailAndPassword(auth,email,pass);}catch(e2){ document.getElementById('loginError').innerText=e2.message; } }
 };
 document.getElementById('logoutBtn').onclick=()=>signOut(auth);
-
 onAuthStateChanged(auth, async(user)=>{
-  currentUser=user;
-  if(user){
-    document.getElementById('myEmail').innerText=user.email;
-    document.getElementById('loginScreen').classList.add('hidden');
-    document.getElementById('mainScreen').classList.remove('hidden'); document.getElementById('mainScreen').classList.add('flex');
-    document.getElementById('logoutBtn').classList.remove('hidden');
-    await setDoc(doc(db,"users",user.uid),{name:user.displayName||user.email.split('@')[0], email:user.email, photo:user.photoURL||"", lastSeen:serverTimestamp(), online:true},{merge:true});
-    listenUsers(); listenGroup();
-  } else {
-    document.getElementById('loginScreen').classList.remove('hidden');
-    document.getElementById('mainScreen').classList.add('hidden');
-    document.getElementById('logoutBtn').classList.add('hidden');
-  }
+currentUser=user;
+if(user){
+document.getElementById('myEmail').innerText=user.email;
+document.getElementById('loginScreen').classList.add('hidden');
+document.getElementById('mainScreen').classList.remove('hidden'); document.getElementById('mainScreen').classList.add('flex');
+document.getElementById('logoutBtn').classList.remove('hidden');
+await setDoc(doc(db,"users",user.uid),{name:user.displayName||user.email.split('@')[0], email:user.email, photo:user.photoURL||"", lastSeen:serverTimestamp(), online:true},{merge:true});
+if(user.photoURL) document.getElementById('myPhoto').src=user.photoURL;
+listenUsers(); listenGroup(); listenMyGroups();
+} else {
+document.getElementById('loginScreen').classList.remove('hidden');
+document.getElementById('mainScreen').classList.add('hidden');
+document.getElementById('logoutBtn').classList.add('hidden');
+}
 });
-
+document.getElementById('profileInput').onchange=(e)=>{
+const f=e.target.files[0]; if(!f) return;
+if(f.size>800000){ alert("Photo সৰু কৰি দিয়া"); return; }
+const r=new FileReader();
+r.onload=async()=>{ document.getElementById('myPhoto').src=r.result; await updateDoc(doc(db,"users",currentUser.uid),{photo:r.result}); alert("Profile Photo সলনি হ'ল 💜"); };
+r.readAsDataURL(f);
+};
 function listenUsers(){
-  onSnapshot(collection(db,"users"), snap=>{
-    allUsers=[]; snap.forEach(d=>{ if(d.id!==currentUser.uid) allUsers.push({id:d.id,...d.data()}); });
-    renderUsers();
-  });
+onSnapshot(collection(db,"users"), snap=>{
+allUsers=[]; snap.forEach(d=>{ if(d.id!==currentUser.uid) allUsers.push({id:d.id,...d.data()}); else { if(d.data().photo) document.getElementById('myPhoto').src=d.data().photo; } });
+renderUsers();
+});
 }
 function renderUsers(){
-  const q=(document.getElementById('searchUser').value||"").toLowerCase();
-  const list=document.getElementById('usersList');
-  const filtered=allUsers.filter(u=>(u.name+" "+u.email).toLowerCase().includes(q));
-  if(filtered.length===0){ list.innerHTML=`<div class="text-center py-8"><div class="text-4xl">😔</div><p class="font-bold mt-2">No User Found</p><p class="text-xs text-gray-400">Ask Friend to Sign Up</p></div>`; return; }
-  list.innerHTML=filtered.map(u=>`<div onclick="openChat('${u.id}','${u.name}')" class="flex items-center gap-3 bg-[#2d2d44] p-3 rounded-xl cursor-pointer"><img src="${u.photo||'https://ui-avatars.com/api/?name='+u.name+'&background=7c3aed&color=fff'}" class="w-10 h-10 rounded-full object-cover"><div class="flex-1"><p class="font-bold text-sm">${u.name}</p><p class="text-xs text-gray-400">${u.email}</p></div><span class="text-green-400 text-xs">●</span></div>`).join('');
+const q=(document.getElementById('searchUser').value||"").toLowerCase();
+const list=document.getElementById('usersList');
+const filtered=allUsers.filter(u=>(u.name+" "+u.email).toLowerCase().includes(q));
+if(filtered.length===0){ list.innerHTML=`<div class="text-center py-8"><div class="text-4xl">😔</div><p class="font-bold mt-2">No User Found</p></div>`; return; }
+list.innerHTML=filtered.map(u=>`<div onclick="openChat('${u.id}','${u.name}')" class="flex items-center gap-3 bg-[#2d2d44] p-3 rounded-xl cursor-pointer"><img src="${u.photo||'https://ui-avatars.com/api/?name='+u.name+'&background=7c3aed&color=fff'}" class="w-10 h-10 rounded-full object-cover"><div class="flex-1"><p class="font-bold text-sm">${u.name}</p><p class="text-xs text-gray-400">${u.email}</p></div><span class="text-green-400 text-xs">●</span></div>`).join('');
 }
 window.filterUsers=renderUsers;
+function listenMyGroups(){
+const q=query(collection(db,"groups"), where("members","array-contains", currentUser.uid));
+onSnapshot(q, snap=>{ myGroups=[]; snap.forEach(d=>myGroups.push({id:d.id,...d.data()})); renderGroups(); });
+}
+function renderGroups(){
+const list=document.getElementById('groupsList');
+if(myGroups.length===0){ list.innerHTML=`<div class="text-center py-8"><div class="text-4xl">👨‍👩‍👧‍👦</div><p class="font-bold mt-2">এতিয়াও Group নাই</p></div>`; return; }
+list.innerHTML=myGroups.map(g=>`<div onclick="openGroupChat('${g.id}','${g.name.replace(/'/g,"")}')" class="flex items-center gap-3 bg-[#2d2d44] p-3 rounded-xl cursor-pointer"><div class="w-11 h-11 rounded-full bg-gradient-to-br from-pink-500 to-violet-600 flex items-center justify-center text-xl">👨‍👩‍👧‍👦</div><div class="flex-1"><p class="font-bold text-sm">${g.name}</p><p class="text-xs text-gray-400">${g.members.length} members</p></div><span>➤</span></div>`).join('');
+}
+window.openCreateGroup=()=>{
+document.getElementById('createGroupModal').classList.remove('hidden');
+const div=document.getElementById('groupMemberList');
+if(allUsers.length===0){ div.innerHTML=`<p class="text-sm text-gray-400">এতিয়াও কোনো Friend নাই।</p>`; return; }
+div.innerHTML=allUsers.map(u=>`<label class="flex items-center gap-3 bg-[#2d2d44] p-3 rounded-xl cursor-pointer"><input type="checkbox" value="${u.id}" class="groupMemberCheck w-4 h-4 accent-violet-600"><img src="${u.photo||'https://ui-avatars.com/api/?name='+u.name+'&background=7c3aed&color=fff'}" class="w-8 h-8 rounded-full object-cover"><span class="text-sm font-bold">${u.name}</span></label>`).join('');
+};
+window.closeCreateGroup=()=>document.getElementById('createGroupModal').classList.add('hidden');
+window.createGroup=async()=>{
+const name=document.getElementById('groupNameInput').value.trim();
+if(!name) return alert("Group ৰ নাম দিয়া");
+const checked=[...document.querySelectorAll('.groupMemberCheck:checked')].map(c=>c.value);
+if(checked.length===0) return alert("কমেও ১ জন Friend Select কৰা");
+await addDoc(collection(db,"groups"),{name, members:[currentUser.uid, ...checked], createdBy:currentUser.uid, createdAt:serverTimestamp()});
+document.getElementById('groupNameInput').value="";
+closeCreateGroup(); alert("Group বনোৱা হ'ল! 💜"); showTab('mygroups');
+};
+window.openGroupChat=(gid,name)=>{
+currentChatId=gid; currentChatName=name; currentChatType="customGroup";
+document.getElementById('chatWithName').innerText="👨‍👩‍👧‍👦 "+name;
+document.getElementById('usersTab').classList.add('hidden'); document.getElementById('myGroupsTab').classList.add('hidden'); document.getElementById('groupTab').classList.add('hidden');
+document.getElementById('chatBox').classList.remove('hidden'); document.getElementById('chatBox').classList.add('flex');
+if(unsubMsg) unsubMsg();
+const q=query(collection(db,"groups",gid,"messages"),orderBy("createdAt","asc"));
+unsubMsg=onSnapshot(q,snap=>{ renderMsgs(snap,"messages"); });
+};
 window.showTab=(t)=>{
-  document.getElementById('usersTab').classList.toggle('hidden',t!=='users');
-  document.getElementById('groupTab').classList.toggle('hidden',t!=='group'); document.getElementById('groupTab').classList.toggle('flex',t==='group');
-  document.getElementById('tabUsers').className=t==='users'?"flex-1 bg-violet-600 py-2 rounded-full text-xs font-bold":"flex-1 bg-[#2d2d44] py-2 rounded-full text-xs font-bold";
-  document.getElementById('tabGroup').className=t==='group'?"flex-1 bg-violet-600 py-2 rounded-full text-xs font-bold":"flex-1 bg-[#2d2d44] py-2 rounded-full text-xs font-bold";
+document.getElementById('usersTab').classList.toggle('hidden',t!=='users');
+document.getElementById('myGroupsTab').classList.toggle('hidden',t!=='mygroups');
+document.getElementById('groupTab').classList.toggle('hidden',t!=='group'); document.getElementById('groupTab').classList.toggle('flex',t==='group');
+const tabs={users:'tabUsers',mygroups:'tabMyGroups',group:'tabGroup'};
+for(let k in tabs){ document.getElementById(tabs[k]).className = k===t ? "flex-1 bg-violet-600 py-2 rounded-full text-[11px] font-bold" : "flex-1 bg-[#2d2d44] py-2 rounded-full text-[11px] font-bold"; }
 };
 window.openChat=(uid,name)=>{
-  currentChatId=[currentUser.uid,uid].sort().join('_'); currentChatName=name;
-  document.getElementById('chatWithName').innerText=name;
-  document.getElementById('usersTab').classList.add('hidden'); document.getElementById('groupTab').classList.add('hidden');
-  document.getElementById('chatBox').classList.remove('hidden'); document.getElementById('chatBox').classList.add('flex');
-  if(unsubMsg) unsubMsg();
-  const q=query(collection(db,"chats",currentChatId,"messages"),orderBy("createdAt","asc"));
-  unsubMsg=onSnapshot(q,snap=>{ renderMsgs(snap,"messages"); });
+currentChatId=[currentUser.uid,uid].sort().join('_'); currentChatName=name; currentChatType="private";
+document.getElementById('chatWithName').innerText=name;
+document.getElementById('usersTab').classList.add('hidden'); document.getElementById('myGroupsTab').classList.add('hidden'); document.getElementById('groupTab').classList.add('hidden');
+document.getElementById('chatBox').classList.remove('hidden'); document.getElementById('chatBox').classList.add('flex');
+if(unsubMsg) unsubMsg();
+const q=query(collection(db,"chats",currentChatId,"messages"),orderBy("createdAt","asc"));
+unsubMsg=onSnapshot(q,snap=>{ renderMsgs(snap,"messages"); });
 };
 window.closeChat=()=>{ document.getElementById('chatBox').classList.add('hidden'); document.getElementById('usersTab').classList.remove('hidden'); };
 function listenGroup(){
-  const q=query(collection(db,"rooms","general","messages"),orderBy("createdAt","asc"));
-  onSnapshot(q,snap=>{ renderMsgs(snap,"groupMessages"); });
+const q=query(collection(db,"rooms","general","messages"),orderBy("createdAt","asc"));
+onSnapshot(q,snap=>{ renderMsgs(snap,"groupMessages"); });
 }
 function renderMsgs(snap,elId){
-  const div=document.getElementById(elId); div.innerHTML="";
-  snap.forEach(d=>{ const m=d.data(); const isMe=m.uid===currentUser.uid;
-    const e=document.createElement('div'); e.className=`flex ${isMe?'justify-end':'justify-start'}`;
-    let inner=`<p class="text-[10px] opacity-70 font-bold">${isMe?'You':m.name}</p>`;
-    if(m.image) inner+=`<img src="${m.image}" class="rounded-xl max-w-full mt-1">`;
-    if(m.text) inner+=`<p>${m.text}</p>`;
-    e.innerHTML=`<div class="max-w-[80%] px-3 py-2 rounded-2xl text-sm ${isMe?'msg-me rounded-br-none':'msg-other rounded-bl-none'}">${inner}</div>`;
-    div.appendChild(e);
-  }); div.scrollTop=div.scrollHeight;
+const div=document.getElementById(elId); div.innerHTML="";
+snap.forEach(d=>{ const m=d.data(); const isMe=m.uid===currentUser.uid;
+const e=document.createElement('div'); e.className=`flex ${isMe?'justify-end':'justify-start'}`;
+let inner=`<p class="text-[10px] opacity-70 font-bold">${isMe?'You':m.name}</p>`;
+if(m.image) inner+=`<img src="${m.image}" class="rounded-xl max-w-full mt-1"><br><a href="${m.image}" download="photo.jpg" class="text-[11px] bg-black/30 px-2 py-1 rounded-full inline-block mt-1">⬇️ Download Photo</a>`;
+if(m.fileData){
+if(m.fileType && m.fileType.startsWith('video/')){ inner+=`<video src="${m.fileData}" controls class="rounded-xl max-w-full mt-1"></video><br><a href="${m.fileData}" download="${m.fileName}" class="text-[11px] bg-black/30 px-2 py-1 rounded-full inline-block mt-1">⬇️ Download Video</a>`; }
+else if(m.fileType && m.fileType.startsWith('audio/')){ inner+=`<audio src="${m.fileData}" controls class="w-full mt-1"></audio><br><a href="${m.fileData}" download="${m.fileName}" class="text-[11px] bg-black/30 px-2 py-1 rounded-full inline-block mt-1">⬇️ Download Audio</a>`; }
+else { inner+=`<div class="bg-black/30 p-2 rounded-xl mt-1 flex items-center gap-2"><span class="text-2xl">📄</span><span class="text-xs flex-1 break-all">${m.fileName}</span><a href="${m.fileData}" download="${m.fileName}" class="bg-white text-black text-[11px] px-2 py-1 rounded-full font-bold shrink-0">⬇️ Download</a></div>`; }
+}
+if(m.text) inner+=`<p>${m.text}</p>`;
+e.innerHTML=`<div class="max-w-[80%] px-3 py-2 rounded-2xl text-sm ${isMe?'msg-me rounded-br-none':'msg-other rounded-bl-none'}">${inner}</div>`;
+div.appendChild(e);
+}); div.scrollTop=div.scrollHeight;
+}
+function getTarget(){
+if(currentChatType==="customGroup") return {c:"groups",id:currentChatId};
+if(document.getElementById('chatBox').classList.contains('hidden')) return {c:"rooms",id:"general"};
+if(currentChatType==="private") return {c:"chats",id:currentChatId};
+return {c:"rooms",id:"general"};
 }
 async function sendMsg(){
-  const inp=document.getElementById('msgInput'); const text=inp.value.trim(); if(!text) return;
-  const target = document.getElementById('chatBox').classList.contains('hidden') ? {c:"rooms",id:"general"} : {c:"chats",id:currentChatId};
-  await addDoc(collection(db,target.c,target.id,"messages"),{text,uid:currentUser.uid,name:currentUser.displayName||currentUser.email.split('@')[0],createdAt:serverTimestamp()});
-  inp.value="";
+const inp=document.getElementById('msgInput'); const text=inp.value.trim(); if(!text) return;
+const target=getTarget();
+await addDoc(collection(db,target.c,target.id,"messages"),{text,uid:currentUser.uid,name:currentUser.displayName||currentUser.email.split('@')[0],createdAt:serverTimestamp()});
+inp.value="";
 }
 document.getElementById('sendBtn').onclick=sendMsg;
 document.getElementById('msgInput').addEventListener('keydown',e=>{ if(e.key==='Enter') sendMsg(); });
 document.getElementById('imgInput').onchange=(e)=>{
-  const f=e.target.files[0]; if(!f) return; const r=new FileReader();
-  r.onload=async()=>{ const target=document.getElementById('chatBox').classList.contains('hidden')?{c:"rooms",id:"general"}:{c:"chats",id:currentChatId}; await addDoc(collection(db,target.c,target.id,"messages"),{image:r.result,uid:currentUser.uid,name:currentUser.displayName||currentUser.email.split('@')[0],createdAt:serverTimestamp()}); };
-  r.readAsDataURL(f);
+const f=e.target.files[0]; if(!f) return;
+if(f.size>800000){ alert("Photo ডাঙৰ হৈছে"); return; }
+const r=new FileReader();
+r.onload=async()=>{ const target=getTarget(); await addDoc(collection(db,target.c,target.id,"messages"),{image:r.result,uid:currentUser.uid,name:currentUser.displayName||currentUser.email.split('@')[0],createdAt:serverTimestamp()}); };
+r.readAsDataURL(f);
 };
-window.deleteChat=async()=>{ if(!currentChatId) return; if(!confirm("Clear this chat?")) return; const snap=await getDocs(collection(db,"chats",currentChatId,"messages")); snap.forEach(d=>deleteDoc(d.ref)); };
-
+document.getElementById('fileInput').onchange=(e)=>{
+const f=e.target.files[0]; if(!f) return;
+if(f.size>800000){ alert("File ডাঙৰ হৈছে! 800KB তকৈ সৰু দিয়া।"); return; }
+const r=new FileReader();
+r.onload=async()=>{ const target=getTarget(); await addDoc(collection(db,target.c,target.id,"messages"),{fileData:r.result,fileName:f.name,fileType:f.type,uid:currentUser.uid,name:currentUser.displayName||currentUser.email.split('@')[0],createdAt:serverTimestamp()}); alert("File পঠোৱা হ'ল 💜"); };
+r.readAsDataURL(f);
+};
+window.deleteChat=async()=>{
+if(!currentChatId) return; if(!confirm("Clear this chat?")) return;
+const target=getTarget(); const snap=await getDocs(collection(db,target.c,target.id,"messages")); snap.forEach(d=>deleteDoc(d.ref));
+};
 window.openAdmin=()=>document.getElementById('adminPanel').classList.remove('hidden');
 window.closeAdmin=()=>document.getElementById('adminPanel').classList.add('hidden');
 window.checkAdmin=()=>{
-  if(document.getElementById('adminPass').value==="4321"){
-    document.getElementById('adminLogin').classList.add('hidden'); document.getElementById('adminContent').classList.remove('hidden');
-    document.getElementById('totalUsers').innerText=allUsers.length+1;
-    document.getElementById('adminUsersList').innerHTML=allUsers.map(u=>`<div class="flex justify-between bg-[#2d2d44] p-2 rounded-xl text-sm"><span>${u.name} - ${u.email}</span><button onclick="deleteUser('${u.id}')" class="bg-red-500 px-2 py-0.5 rounded-full text-xs">Delete</button></div>`).join('')||"No other users";
-  } else document.getElementById('adminError').innerText="Wrong Password!";
+if(document.getElementById('adminPass').value==="4321"){
+document.getElementById('adminLogin').classList.add('hidden'); document.getElementById('adminContent').classList.remove('hidden');
+document.getElementById('totalUsers').innerText=allUsers.length+1;
+document.getElementById('adminUsersList').innerHTML=allUsers.map(u=>`<div class="flex justify-between bg-[#2d2d44] p-2 rounded-xl text-sm"><span>${u.name} - ${u.email}</span><button onclick="deleteUser('${u.id}')" class="bg-red-500 px-2 py-0.5 rounded-full text-xs">Delete</button></div>`).join('')||"No other users";
+} else document.getElementById('adminError').innerText="Wrong Password!";
 };
 window.deleteUser=async(id)=>{ if(confirm("Delete this user?")){ await deleteDoc(doc(db,"users",id)); alert("Deleted!"); } };
 window.sendBroadcast=async()=>{ const t=document.getElementById('broadcastMsg').value; if(!t) return; await addDoc(collection(db,"rooms","general","messages"),{text:"📢 ADMIN: "+t,uid:currentUser.uid,name:"👑 Admin",createdAt:serverTimestamp()}); alert("Broadcast Sent!"); };
