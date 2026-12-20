@@ -1,50 +1,69 @@
 <!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Manuj Chat - Like WhatsApp</title>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manujvenus Chat 💬</title>
+<script src="https://cdn.tailwindcss.com"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
-body{background:#111b21;color:white}
-header{background:#202c33;padding:12px;display:flex;justify-content:space-between;align-items:center}
-header h2{color:#25d366}
-#authBox{max-width:400px;margin:40px auto;background:#222d34;padding:20px;border-radius:15px;text-align:center}
-#authBox input{width:100%;padding:12px;margin:8px 0;border-radius:10px;border:none;background:#2a3942;color:white}
-.btn{background:#25d366;color:white;border:none;padding:12px;border-radius:20px;width:100%;cursor:pointer;font-weight:bold;margin-top:5px}
-#chatPage{display:none;height:100vh;flex-direction:column}
-#users{flex:1;overflow:auto;background:#111b21}
-.userRow{display:flex;gap:10px;padding:12px;border-bottom:1px solid #222;cursor:pointer;align-items:center}
-.userRow img{width:45px;height:45px;border-radius:50%;object-fit:cover}
-#chatWindow{display:none;flex-direction:column;height:100vh;background:#0b141a}
-#msgs{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:6px}
-.my{background:#005c4b;align-self:flex-end;padding:8px 12px;border-radius:10px;max-width:75%}
-.other{background:#202c33;align-self:flex-start;padding:8px 12px;border-radius:10px;max-width:75%}
-#sendBar{display:flex;padding:8px;background:#202c33;gap:5px}
-#sendBar input{flex:1;padding:12px;border-radius:20px;border:none;background:#2a3942;color:white}
-#sendBar button{background:#25d366;border:none;color:white;width:45px;border-radius:50%;font-size:18px}
-</style></head><body>
-<header><h2>Manuj Chat</h2><span id="myName"></span><button onclick="logout()" style="background:red;border:none;color:white;padding:6px 12px;border-radius:15px">Logout</button></header>
-<div id="authBox">
-<h2 style="color:#25d366">Login / Sign Up</h2>
-<input id="email" placeholder="Email"><input id="pass" type="password" placeholder="Password"><input id="name" placeholder="Your Name">
-<button class="btn" onclick="signup()">Sign Up</button>
-<button class="btn" style="background:#2a3942" onclick="login()">Login</button>
-<p id="authMsg" style="font-size:13px;margin-top:8px"></p>
+body{background:#0f0f1a;font-family:system-ui}
+.chat-bg{background:linear-gradient(180deg,#1a1a2e,#16213e)}
+.msg-me{background:#7c3aed;color:white}
+.msg-other{background:#2d2d44;color:white}
+</style>
+</head>
+<body class="text-white min-h-screen">
+<div class="max-w-md mx-auto min-h-screen flex flex-col chat-bg shadow-2xl">
+
+<!-- HEADER -->
+<div class="p-4 flex items-center justify-between bg-[#1e1e35] sticky top-0 z-10">
+  <div class="flex items-center gap-3">
+    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-pink-500 to-violet-600 flex items-center justify-center text-xl">💬</div>
+    <div><h1 class="font-bold text-lg leading-none">Manujvenus Chat</h1><p id="onlineStatus" class="text-[11px] text-green-400">● Online</p></div>
+  </div>
+  <button id="logoutBtn" class="hidden text-xs bg-red-500 px-3 py-1.5 rounded-full">Logout</button>
 </div>
-<div id="chatPage">
-<div style="padding:10px"><input id="searchUser" placeholder="Search People..." onkeyup="loadUsers()" style="width:100%;padding:10px;border-radius:20px;border:none;background:#202c33;color:white"></div>
-<div id="users"></div>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="flex-1 flex flex-col justify-center p-6 gap-4">
+  <div class="text-center mb-2">
+    <div class="text-6xl mb-3">💜</div>
+    <h2 class="text-2xl font-bold">Welcome Back!</h2>
+    <p class="text-gray-400 text-sm mt-1">Manuj & Venus ৰ Special Chat</p>
+  </div>
+  <input id="emailInput" type="email" placeholder="Email" class="p-3 rounded-xl bg-[#2d2d44] outline-none w-full">
+  <input id="passInput" type="password" placeholder="Password" class="p-3 rounded-xl bg-[#2d2d44] outline-none w-full">
+  <button id="emailLoginBtn" class="bg-violet-600 py-3 rounded-xl font-bold">Login / Signup with Email</button>
+  <div class="flex items-center gap-2 text-gray-500 text-xs"><div class="h-px bg-gray-700 flex-1"></div>OR<div class="h-px bg-gray-700 flex-1"></div></div>
+  <button id="googleBtn" class="bg-white text-black py-3 rounded-xl font-bold flex items-center justify-center gap-2">
+    <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" class="w-5 h-5"> Continue with Google
+  </button>
+  <p id="loginError" class="text-red-400 text-xs text-center"></p>
 </div>
-<div id="chatWindow">
-<div style="background:#202c33;padding:12px;display:flex;align-items:center;gap:10px"><button onclick="backToList()" style="background:none;border:none;color:white;font-size:20px">Back</button><b id="chatWith"></b></div>
-<div id="msgs"></div>
-<div id="sendBar"><input id="msgInput" placeholder="Message..."><button onclick="sendMsg()">Send</button></div>
+
+<!-- CHAT SCREEN -->
+<div id="chatScreen" class="hidden flex-1 flex flex-col overflow-hidden">
+  <div class="px-4 py-2 flex gap-2 overflow-x-auto">
+    <button data-room="general" class="roomBtn bg-violet-600 px-3 py-1 rounded-full text-xs whitespace-nowrap">🌍 General</button>
+    <button data-room="manuj-venus" class="roomBtn bg-[#2d2d44] px-3 py-1 rounded-full text-xs whitespace-nowrap">💜 Manuj ❤️ Venus</button>
+    <button data-room="friends" class="roomBtn bg-[#2d2d44] px-3 py-1 rounded-full text-xs whitespace-nowrap">👥 Friends</button>
+  </div>
+  <div id="messages" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+  <div class="p-3 bg-[#1e1e35] flex gap-2">
+    <input id="msgInput" placeholder="Message লিখা..." class="flex-1 p-3 rounded-full bg-[#2d2d44] outline-none text-sm">
+    <button id="sendBtn" class="bg-violet-600 w-11 h-11 rounded-full text-xl shrink-0">➤</button>
+  </div>
 </div>
+
+</div>
+
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
-import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
-import {getFirestore,collection,addDoc,query,orderBy,onSnapshot,serverTimestamp,getDocs,setDoc,doc} from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
 const firebaseConfig = {
-  apiKey: "AIzaSyCq4VdvXjSe25Rz1ti1xLDujEJiPbF2Vq8",
+  apiKey: "AIzaSyCq4VdvXjSe25RzItii1xLdujEJiPbF2Vq8",
   authDomain: "manujvenus-chat.firebaseapp.com",
   projectId: "manujvenus-chat",
   storageBucket: "manujvenus-chat.firebasestorage.app",
@@ -52,38 +71,92 @@ const firebaseConfig = {
   appId: "1:765713495081:web:da61483587aa36a2151838",
   measurementId: "G-EWM7P925ZG"
 };
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app); const db=getFirestore(app);
-let currentUser=null; let chatId=null;
-window.signup=async()=>{
-let e=email.value,p=pass.value,n=name.value;
-try{let u=await createUserWithEmailAndPassword(auth,e,p);
-await setDoc(doc(db,"users",u.user.uid),{name:n||e,email:e});
-alert("Account Created!");}catch(err){authMsg.innerText=err.message}
-}
-window.login=async()=>{try{await signInWithEmailAndPassword(auth,email.value,pass.value)}catch(e){authMsg.innerText=e.message}}
-window.logout=()=>signOut(auth);
-onAuthStateChanged(auth,async(user)=>{
-if(user){currentUser=user;authBox.style.display='none';chatPage.style.display='flex';myName.innerText=user.email;loadUsers();}
-else{authBox.style.display='block';chatPage.style.display='none';chatWindow.style.display='none'}
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const provider = new GoogleAuthProvider();
+
+let currentUser = null;
+let currentRoom = "general";
+let unsub = null;
+
+const loginScreen = document.getElementById('loginScreen');
+const chatScreen = document.getElementById('chatScreen');
+const logoutBtn = document.getElementById('logoutBtn');
+const messagesDiv = document.getElementById('messages');
+
+document.getElementById('googleBtn').onclick = async () => {
+  try { await signInWithPopup(auth, provider); }
+  catch(e){ document.getElementById('loginError').innerText = e.message; }
+};
+document.getElementById('emailLoginBtn').onclick = async () => {
+  const email = document.getElementById('emailInput').value;
+  const pass = document.getElementById('passInput').value;
+  if(!email || !pass) return alert("Email aru Password diya");
+  try { await signInWithEmailAndPassword(auth, email, pass); }
+  catch(e){
+    try { await createUserWithEmailAndPassword(auth, email, pass); }
+    catch(e2){ document.getElementById('loginError').innerText = e2.message; }
+  }
+};
+logoutBtn.onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, (user) => {
+  currentUser = user;
+  if(user){
+    loginScreen.classList.add('hidden');
+    chatScreen.classList.remove('hidden'); chatScreen.classList.add('flex');
+    logoutBtn.classList.remove('hidden');
+    loadMessages();
+  } else {
+    loginScreen.classList.remove('hidden');
+    chatScreen.classList.add('hidden'); chatScreen.classList.remove('flex');
+    logoutBtn.classList.add('hidden');
+  }
 });
-window.loadUsers=async()=>{
-let q=await getDocs(collection(db,"users"));
-let s=searchUser.value.toLowerCase(); let h='';
-q.forEach(d=>{if(d.id==currentUser.uid)return; let u=d.data(); if(u.name.toLowerCase().includes(s)||u.email.includes(s)){
-h+=`<div class="userRow" onclick="openChat('${d.id}','${u.name}')"><img src="https://i.pravatar.cc/100?u=${d.id}"><div><b>${u.name}</b><br><small>${u.email}</small></div></div>`}});
-users.innerHTML=h||'<p style="padding:15px">No User Found - Ask Friend to Sign Up</p>';
+
+function loadMessages(){
+  if(unsub) unsub();
+  const q = query(collection(db, "rooms", currentRoom, "messages"), orderBy("createdAt","asc"));
+  unsub = onSnapshot(q, (snap)=>{
+    messagesDiv.innerHTML = "";
+    snap.forEach(doc=>{
+      const m = doc.data();
+      const isMe = m.uid === currentUser.uid;
+      const div = document.createElement('div');
+      div.className = `flex ${isMe ? 'justify-end' : 'justify-start'}`;
+      div.innerHTML = `<div class="max-w-[80%] px-3 py-2 rounded-2xl text-sm ${isMe ? 'msg-me rounded-br-none' : 'msg-other rounded-bl-none'}">
+        <p class="text-[10px] opacity-70 font-bold">${isMe ? 'You' : (m.name || 'User')}</p>
+        <p>${m.text}</p></div>`;
+      messagesDiv.appendChild(div);
+    });
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+  });
 }
-window.openChat=(uid,nm)=>{
-chatWith.innerText=nm; chatId=[currentUser.uid,uid].sort().join("_");
-chatPage.style.display='none'; chatWindow.style.display='flex';
-let q=query(collection(db,"chats",chatId,"messages"),orderBy("time"));
-onSnapshot(q,snap=>{msgs.innerHTML='';snap.forEach(d=>{let m=d.data(); msgs.innerHTML+=`<div class="${m.sender==currentUser.uid?'my':'other'}">${m.text}</div>`}); msgs.scrollTop=msgs.scrollHeight;});
+
+async function sendMsg(){
+  const input = document.getElementById('msgInput');
+  const text = input.value.trim();
+  if(!text) return;
+  await addDoc(collection(db, "rooms", currentRoom, "messages"), {
+    text, uid: currentUser.uid,
+    name: currentUser.displayName || currentUser.email.split('@')[0],
+    createdAt: serverTimestamp()
+  });
+  input.value = "";
 }
-window.backToList=()=>{chatWindow.style.display='none';chatPage.style.display='flex';}
-window.sendMsg=async()=>{
-let t=msgInput.value.trim(); if(!t)return;
-await addDoc(collection(db,"chats",chatId,"messages"),{text:t,sender:currentUser.uid,time:serverTimestamp()});
-msgInput.value='';
-}
-</script></body></html>
+document.getElementById('sendBtn').onclick = sendMsg;
+document.getElementById('msgInput').addEventListener('keydown', e=>{ if(e.key==='Enter') sendMsg(); });
+
+document.querySelectorAll('.roomBtn').forEach(btn=>{
+  btn.onclick = ()=>{
+    currentRoom = btn.dataset.room;
+    document.querySelectorAll('.roomBtn').forEach(b=>b.className="roomBtn bg-[#2d2d44] px-3 py-1 rounded-full text-xs whitespace-nowrap");
+    btn.className="roomBtn bg-violet-600 px-3 py-1 rounded-full text-xs whitespace-nowrap";
+    loadMessages();
+  };
+});
+</script>
+</body>
+</html>
