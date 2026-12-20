@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manuj Chat - Like WhatsApp</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#111b21;color:white}
+header{background:#202c33;padding:12px;display:flex;justify-content:space-between;align-items:center}
+header h2{color:#25d366}
+#authBox{max-width:400px;margin:40px auto;background:#222d34;padding:20px;border-radius:15px;text-align:center}
+#authBox input{width:100%;padding:12px;margin:8px 0;border-radius:10px;border:none;background:#2a3942;color:white}
+.btn{background:#25d366;color:white;border:none;padding:12px;border-radius:20px;width:100%;cursor:pointer;font-weight:bold;margin-top:5px}
+#chatPage{display:none;height:100vh;flex-direction:column}
+#users{flex:1;overflow:auto;background:#111b21}
+.userRow{display:flex;gap:10px;padding:12px;border-bottom:1px solid #222;cursor:pointer;align-items:center}
+.userRow img{width:45px;height:45px;border-radius:50%;object-fit:cover}
+#chatWindow{display:none;flex-direction:column;height:100vh;background:#0b141a}
+#msgs{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:6px}
+.my{background:#005c4b;align-self:flex-end;padding:8px 12px;border-radius:10px;max-width:75%}
+.other{background:#202c33;align-self:flex-start;padding:8px 12px;border-radius:10px;max-width:75%}
+#sendBar{display:flex;padding:8px;background:#202c33;gap:5px}
+#sendBar input{flex:1;padding:12px;border-radius:20px;border:none;background:#2a3942;color:white}
+#sendBar button{background:#25d366;border:none;color:white;width:45px;border-radius:50%;font-size:18px}
+</style></head><body>
+<header><h2>Manuj Chat</h2><span id="myName"></span><button onclick="logout()" style="background:red;border:none;color:white;padding:6px 12px;border-radius:15px">Logout</button></header>
+<div id="authBox">
+<h2 style="color:#25d366">Login / Sign Up</h2>
+<input id="email" placeholder="Email"><input id="pass" type="password" placeholder="Password"><input id="name" placeholder="Your Name">
+<button class="btn" onclick="signup()">Sign Up</button>
+<button class="btn" style="background:#2a3942" onclick="login()">Login</button>
+<p id="authMsg" style="font-size:13px;margin-top:8px"></p>
+</div>
+<div id="chatPage">
+<div style="padding:10px"><input id="searchUser" placeholder="Search People..." onkeyup="loadUsers()" style="width:100%;padding:10px;border-radius:20px;border:none;background:#202c33;color:white"></div>
+<div id="users"></div>
+</div>
+<div id="chatWindow">
+<div style="background:#202c33;padding:12px;display:flex;align-items:center;gap:10px"><button onclick="backToList()" style="background:none;border:none;color:white;font-size:20px">Back</button><b id="chatWith"></b></div>
+<div id="msgs"></div>
+<div id="sendBar"><input id="msgInput" placeholder="Message..."><button onclick="sendMsg()">Send</button></div>
+</div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+import {getFirestore,collection,addDoc,query,orderBy,onSnapshot,serverTimestamp,getDocs,setDoc,doc} from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyCq4VdvXjSe25Rz1ti1xLDujEJiPbF2Vq8",
+  authDomain: "manujvenus-chat.firebaseapp.com",
+  projectId: "manujvenus-chat",
+  storageBucket: "manujvenus-chat.firebasestorage.app",
+  messagingSenderId: "765713495081",
+  appId: "1:765713495081:web:da61483587aa36a2151838",
+  measurementId: "G-EWM7P925ZG"
+};
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app); const db=getFirestore(app);
+let currentUser=null; let chatId=null;
+window.signup=async()=>{
+let e=email.value,p=pass.value,n=name.value;
+try{let u=await createUserWithEmailAndPassword(auth,e,p);
+await setDoc(doc(db,"users",u.user.uid),{name:n||e,email:e});
+alert("Account Created!");}catch(err){authMsg.innerText=err.message}
+}
+window.login=async()=>{try{await signInWithEmailAndPassword(auth,email.value,pass.value)}catch(e){authMsg.innerText=e.message}}
+window.logout=()=>signOut(auth);
+onAuthStateChanged(auth,async(user)=>{
+if(user){currentUser=user;authBox.style.display='none';chatPage.style.display='flex';myName.innerText=user.email;loadUsers();}
+else{authBox.style.display='block';chatPage.style.display='none';chatWindow.style.display='none'}
+});
+window.loadUsers=async()=>{
+let q=await getDocs(collection(db,"users"));
+let s=searchUser.value.toLowerCase(); let h='';
+q.forEach(d=>{if(d.id==currentUser.uid)return; let u=d.data(); if(u.name.toLowerCase().includes(s)||u.email.includes(s)){
+h+=`<div class="userRow" onclick="openChat('${d.id}','${u.name}')"><img src="https://i.pravatar.cc/100?u=${d.id}"><div><b>${u.name}</b><br><small>${u.email}</small></div></div>`}});
+users.innerHTML=h||'<p style="padding:15px">No User Found - Ask Friend to Sign Up</p>';
+}
+window.openChat=(uid,nm)=>{
+chatWith.innerText=nm; chatId=[currentUser.uid,uid].sort().join("_");
+chatPage.style.display='none'; chatWindow.style.display='flex';
+let q=query(collection(db,"chats",chatId,"messages"),orderBy("time"));
+onSnapshot(q,snap=>{msgs.innerHTML='';snap.forEach(d=>{let m=d.data(); msgs.innerHTML+=`<div class="${m.sender==currentUser.uid?'my':'other'}">${m.text}</div>`}); msgs.scrollTop=msgs.scrollHeight;});
+}
+window.backToList=()=>{chatWindow.style.display='none';chatPage.style.display='flex';}
+window.sendMsg=async()=>{
+let t=msgInput.value.trim(); if(!t)return;
+await addDoc(collection(db,"chats",chatId,"messages"),{text:t,sender:currentUser.uid,time:serverTimestamp()});
+msgInput.value='';
+}
+</script></body></html>
